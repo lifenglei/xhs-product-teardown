@@ -15,9 +15,12 @@ config.json 结构见 references/template-guide.md，示例见 assets/example_co
 import json
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+# 默认输出根目录：桌面/小红书素材/MMDD（如 1214），打开即当日全部产物
+DEFAULT_OUTPUT_ROOT = Path.home() / "Desktop" / "小红书素材"
 
 
 def find_chrome():
@@ -168,7 +171,15 @@ def main():
     cfg_path = Path(sys.argv[1]).resolve()
     c = json.loads(cfg_path.read_text(encoding="utf-8"))
     work = cfg_path.parent
-    out = Path(c.get("output_dir", str(work / "成品"))).resolve()
+
+    # 输出目录优先级：config.output_dir > 桌面/小红书素材/MMDD（默认，按日期分文件夹）
+    if c.get("output_dir"):
+        out = Path(c["output_dir"])
+        out = out if out.is_absolute() else (work / out)
+    else:
+        day_tag = c.get("date_tag", date.today().strftime("%m%d"))
+        out = DEFAULT_OUTPUT_ROOT / day_tag
+    out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
 
     # 素材路径统一相对配置文件目录解析为绝对路径，避免 HTML 路径问题
