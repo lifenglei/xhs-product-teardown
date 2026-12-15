@@ -73,6 +73,7 @@ python3 SKILL_DIR/scripts/render.py <config.json路径>
 
 **输出目录规则**：
 - 默认：`~/Desktop/小红书素材/MMDD/`（MMDD 为当天日期，可用 config 的 `date_tag` 覆盖）
+- **同一天拆多个产品**：先检查日期文件夹里是否已有上一产品的 7 张图；若有，在日期文件夹下按产品名建子文件夹区分（如 `1215/HarkPro/`、`1215/IFDrama/`），通过 config 的 `output_dir` 指定，切勿直接覆盖已有产物。
 - config 里指定 `output_dir` 时以它为准（兼容旧用法）
 - 不要在工作区里另建「一键发布包」等目录，统一走桌面日期文件夹
 
