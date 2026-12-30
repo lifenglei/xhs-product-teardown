@@ -1,6 +1,11 @@
 ---
-name: xhs-product-teardown
-description: 把一份产品拆解文案 + 一组产品截图素材，批量生成一套小红书图文笔记（7张 1080x1440 PNG：封面+5内页+结尾）和配套的发布文案包（标题/正文/标签/敏感词自查）。当用户说「把产品拆解做成小红书图文」「按拆解模板出图」「做一套小红书笔记」「生成拆解图文」等需求时使用；适用于 AI 产品、App、数字产品的拆解种草笔记。内页使用用户提供的真实产品截图，封面/结尾用产品 logo 和用户头像。
+name: "xhs-product-teardown"
+display_name: "小红书产品拆解图文"
+display_name_en: "XHS Product Teardown Post"
+description: "把一份产品拆解文案 + 一组产品截图素材，批量生成一套小红书图文笔记（7张 1080x1440 PNG：封面+5内页+结尾）和配套的发布文案包（标题/正文/标签/敏感词自查）。当用户说「把产品拆解做成小红书图文」「按拆解模板出图」「做一套小红书笔记」「生成拆解图文」等需求时使用；适用于 AI 产品、App、数字产品的拆解种草笔记。内页使用用户提供的真实产品截图，封面/结尾用产品 logo 和用户头像。"
+description_zh: "把一份产品拆解文案 + 一组产品截图素材，批量生成一套小红书图文笔记（7张 1080x1440 PNG：封面+5内页+结尾）和配套的发布文案包（标题/正文/标签/敏感词自查）。当用户说「把产品拆解做成小红书图文」「按拆解模板出图」「做一套小红书笔记」「生成拆解图文」等需求时使用；适用于 AI 产品、App、数字产品的拆解种草笔记。内页使用用户提供的真实产品截图，封面/结尾用产品 logo 和用户头像。"
+description_en: "Turn a product teardown write-up plus a set of product screenshots into a ready-to-post Xiaohongshu (RED) image note: 7 uniform 1080x1440 PNGs (cover + 5 inner pages + ending) and a publishing copy pack (titles, body, hashtags, sensitive-word check). Use when the user asks to turn a product teardown into a Xiaohongshu image post; suited for AI products, apps, and digital products. Inner pages use the user's real product screenshots; the cover and ending use the product logo and the user's avatar."
+version: "1.0.3"
 agent_created: true
 ---
 
@@ -45,7 +50,8 @@ python3 SKILL_DIR/scripts/prep_assets.py <头像图片> <logo图片> <工作目�
 要点：
 - `paras` 中关键句用 `[[...]]` 标记，渲染时转红字
 - `nav` 默认五段式，与 `pages` 数量一致
-- 封面 tagline 模仿「让你X的App，月入Y」句式
+- 封面 tagline 写可核对的具体卖点或反差，不写金额数字（如「一张照片跳热门舞，冲上93国榜单，评分只有3.5」）
+- **单图页一律加 `"wide": true`** 让竖版 320×480 截图等比放大；再用 `"shot_h"` 按可用高度给足空间，文字多的页（典型是竞品对比）用 `420`，**不要用 300**。详见 `references/template-guide.md` 第四节的估算方法
 
 ### 3. 渲染 7 张 PNG
 
@@ -53,23 +59,23 @@ python3 SKILL_DIR/scripts/prep_assets.py <头像图片> <logo图片> <工作目�
 python3 SKILL_DIR/scripts/render.py <config.json路径>
 ```
 
-脚本自动调用系统 Chrome headless 渲染，输出 `成品/page1_封面.png` 到 `page7_结尾.png`（数量随 pages 变化）。
+脚本自动调用系统 Chrome headless 渲染，输出 `page1_封面.png` 到 `page7_结尾.png`（数量随 pages 变化）到 config 的 `output_dir`，未指定时默认 `~/Desktop/小红书素材/MMDD/`。
 
 ### 4. 逐张检查
 
-用拼图预览（PIL 把 7 张缩略图拼成一张）逐张检查：文字溢出/截断、截图遮挡、红字标注、logo 与署名徽章间距。发现问题改 config 或调整 `render.py` 的 CSS 参数后重渲染。**交付前必须检查。**
+用拼图预览（PIL 把 7 张缩略图拼成一张）逐张检查：文字溢出/截断、截图是否太小或被底部裁切、红字标注、logo 与署名徽章间距。**截图偏小或贴底被裁，就调该页 `shot_h`（先量最后一行文字底部 y，取 `1440 − y − 70`），不要靠调小字号或压素材解决。** 发现问题改 config 或调整 `render.py` 的 CSS 参数后重渲染。**交付前必须检查。**
 
 ### 5. 写发布文案
 
-按 `references/template-guide.md` 第五、六节写：标题（6 个备选，推荐 1 个）、正文（前 3 行钩子 + 按图顺序展开 + 互动结尾）、10 个标签、敏感词自查。存为 `发布文案.md`。
+按 `references/template-guide.md` 第五、六节写：标题（5 个备选，推荐 1 个）、正文（栏目标识「每天拆解一个AI产品：<产品名>」起手，340–380 中文字，信息密度优先，一句短金句 + 可套用的判断框架，结尾保留「想看更多拆解，翻翻我主页 👉」）、10 个标签、敏感词自查。存为 `发布文案.md`。
 
-敏感词重点：金额具体数字、「成人/17+」、「关注/私信/微信」导流词、绝对化用语。
+敏感词重点：金额具体数字、「月入/变现/赚钱」财富诱导、「成人/17+」、「关注/私信/微信」导流词、绝对化用语、竞品与合作方品牌名（用功能描述替代）。
 
 ### 6. 输出到日期文件夹并交付
 
 所有产物统一放到 `~/Desktop/小红书素材/MMDD/`（如 `1214`），render.py 默认已按此输出 7 张 PNG。把 `发布文案.md` 也写进同一日期文件夹，让用户打开文件夹即当日全部产物。
 
-用 present_files 展示该文件夹下的文案和 7 张图。
+**不要用 present_files 展示 PNG**（客户端打开图片预览时会在同目录生成 `*.miora` 伴生文件，用户明确不要）。只展示 `发布文案.md`，7 张图的路径在回复里用文字说明即可；自检用的拼图预览放在 `/tmp`，不会污染交付目录。
 
 **输出目录规则**：
 - 默认：`~/Desktop/小红书素材/MMDD/`（MMDD 为当天日期，可用 config 的 `date_tag` 覆盖）

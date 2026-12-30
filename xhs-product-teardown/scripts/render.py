@@ -65,7 +65,8 @@ COVER_CSS = BASE_CSS + """
   .top { margin-top:150px; text-align:center; font-size:64px; font-weight:400; line-height:1.28; letter-spacing:2px; }
   .name { margin-top:210px; font-size:132px; font-weight:800; letter-spacing:-2px; line-height:1; }
   .tagline { margin-top:56px; font-size:40px; font-weight:400; letter-spacing:1px; }
-  .logo { margin-top:26px; width:390px; height:390px; object-fit:cover; border-radius:72px; }
+  .logo { margin-top:26px; width:340px; height:340px; object-fit:cover; border-radius:64px; }
+  .tagline { max-width:1000px; text-align:center; }
   .footer { position:absolute; bottom:70px; display:flex; flex-direction:column; align-items:center; gap:26px; }
   .badge { display:flex; align-items:center; gap:18px; border:2px solid #cfcfcf; border-radius:100px; padding:14px 36px 14px 16px; font-size:32px; font-weight:600; }
   .avatar { width:56px; height:56px; border-radius:50%; overflow:hidden; background:#f2c9b8; }
@@ -87,6 +88,8 @@ PAGE_CSS = BASE_CSS + """
   .shots { flex:1; margin-top:30px; display:flex; gap:18px; align-items:flex-start; justify-content:center; overflow:hidden; }
   .shots img { height:100%; max-height:392px; width:auto; border-radius:18px; border:1px solid #e8e8e8; }
   .shots img.single { border-radius:20px; }
+  .shots.wide { flex:0 0 auto; height:360px; margin-top:14px; }
+  .shots.wide img { height:auto; max-height:100%; width:auto; max-width:92%; }
 """
 
 END_CSS = BASE_CSS + """
@@ -147,10 +150,19 @@ def build_page(work: Path, idx: int, pg: dict, nav: list):
     paras += f'<p class="oneline"><b>一句话理解：</b>{mark_red(pg["summary"])}</p>'
     single = ' class="single"' if len(pg["images"]) == 1 else ""
     imgs = "".join(f'<img{single} src="{im}">' for im in pg["images"])
+    # 可选：单页自定义截图最大高度（竖版素材偏小时可放大）
+    style = ""
+    if pg.get("shot_h"):
+        if pg.get("wide"):
+            style = f'<style>.shots.wide {{ height:{int(pg["shot_h"])}px; }}</style>'
+        else:
+            style = f'<style>.shots img {{ max-height:{int(pg["shot_h"])}px; }}</style>'
+    # 可选：wide=true 时截图按宽度铺（竖版素材放大用）
+    wide = ' wide' if pg.get("wide") else ""
     body = f'''  <div class="nav">{"".join(nav_parts)}</div>
   <h1>{pg["title"]}</h1>
   <div class="body-text">{paras}</div>
-  <div class="shots">{imgs}</div>'''
+  <div class="shots{wide}">{imgs}</div>{style}'''
     write_html(work / f"_page{idx+1}.html", PAGE_CSS, body)
 
 
